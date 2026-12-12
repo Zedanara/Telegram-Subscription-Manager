@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PRICING_MODULE = ROOT / "app" / "domain" / "pricing.py"
 SOURCES = [p for p in [*sorted((ROOT / "app").rglob("*.py")), ROOT / "main.py"] if p != PRICING_MODULE]
 
-PRICES = {pricing._PRICE_BEFORE_CUTOFF, pricing._PRICE_AFTER_CUTOFF}
+PRICES = {pricing._BASE_PRICE, *(price for _, price in pricing._PRICE_SCHEDULE)}
 PRICE_NUMBERS = PRICES | {p * 100 for p in PRICES}
 _CURRENCY = r"(zł|zl\b|pln\b|злот)"
 _NUMBER_WITH_CURRENCY = re.compile(rf"\d\s*{_CURRENCY}|{_CURRENCY}\s*\d", re.IGNORECASE)
@@ -71,7 +71,7 @@ def test_no_price_literal_outside_pricing_module():
 
 
 def test_detector_catches_known_bad_patterns(tmp_path):
-    before, after = sorted(PRICES)
+    before, after = min(PRICES), max(PRICES)
     bad = tmp_path / "bad.py"
     bad.write_text(
         "a = f'Оплатить {x} zł'\n"
